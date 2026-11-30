@@ -293,7 +293,9 @@ fn module_exec(mut module: PyModule) -> PyResult<()> {
         *zoned_datetime_type,
         *time_delta_type,
     );
-    module.setattr(c"C_API_v1", *capi::capsule(&capi)?)?;
+    // SAFETY: `module` is live, and its state takes ownership of `capi` below.
+    let capsule = unsafe { capi::capsule(&capi, module.as_ptr()) }?;
+    module.setattr(c"C_API_v1", *capsule)?;
     // As the pure-Python helpers report, so help() and pickling agree.
     for name in [
         c"hours",

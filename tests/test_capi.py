@@ -6,6 +6,10 @@ which keeps it and raises the exception they set.
 """
 
 import ctypes
+import shutil
+import subprocess
+import sys
+import sysconfig
 from ctypes import (
     CFUNCTYPE,
     POINTER,
@@ -17,12 +21,14 @@ from ctypes import (
     c_int,
     c_int32,
     c_int64,
+    c_ssize_t,
     c_uint8,
     c_uint16,
     c_uint32,
     c_void_p,
     py_object,
 )
+from pathlib import Path
 from typing import Any, Literal
 
 import pytest
@@ -85,7 +91,7 @@ class CZonedDateTime(Structure):
     _fields_ = [
         ("odt", COffsetDateTime),
         ("tz_id", POINTER(c_char)),
-        ("tz_id_len", c_uint8),
+        ("tz_id_len", c_ssize_t),
     ]
 
 
@@ -133,7 +139,7 @@ class CAPI(Structure):
                 c_void_p,
                 POINTER(CInstant),
                 POINTER(c_char),
-                c_uint8,
+                c_ssize_t,
             ),
         ),
         (
@@ -180,6 +186,81 @@ def test_header(api):
     assert api.table.magic == CAPSULE_NAME
     assert api.table.struct_size == ctypes.sizeof(CAPI)
     assert api.table.version_minor == 0
+
+
+def test_capsule_keeps_the_module_alive():
+    # The header tells consumers to keep the capsule, not the module.
+    get_context = ctypes.pythonapi.PyCapsule_GetContext
+    get_context.restype = c_void_p
+    get_context.argtypes = [py_object]
+    capsule = getattr(whenever, "C_API_v1")
+    assert get_context(capsule) == id(sys.modules["whenever._whenever"])
+
+
+# Each struct in the header, and its declaration above.
+_LAYOUT: dict[str, type[Structure]] = {
+    "Whenever_Date": CDate,
+    "Whenever_Time": CTime,
+    "Whenever_PlainDateTime": CPlainDateTime,
+    "Whenever_Instant": CInstant,
+    "Whenever_OffsetDateTime": COffsetDateTime,
+    "Whenever_ZonedDateTime": CZonedDateTime,
+    "Whenever_TimeDelta": CTimeDelta,
+    "Whenever_CAPI": CAPI,
+}
+_INCLUDE = Path(__file__).parents[1] / "include"
+
+
+def test_header_layout(tmp_path):
+    """The header and the ctypes declarations agree on the size of every
+    struct, and the offset and size of every field. The other tests call the Rust functions through the ctypes
+    declarations, so together they keep the three copies of the layout
+    (header, ctypes, Rust) in step."""
+    cc = shutil.which("cc")
+    if cc is None or not (_INCLUDE / "whenever.h").exists():
+        pytest.skip("needs a C compiler and the header")
+    expected: dict[str, int] = {}
+    prints = []
+    for name, struct in _LAYOUT.items():
+        expected[name] = ctypes.sizeof(struct)
+        prints.append(f'printf("{name} %zu\\n", sizeof({name}));')
+        for field, *_ in struct._fields_:
+            # The size catches a narrower field hidden by padding.
+            desc = getattr(struct, field)
+            expected[f"{name}.{field}"] = desc.offset
+            expected[f"{name}.{field}.size"] = desc.size
+            prints.append(
+                f'printf("{name}.{field} %zu\\n", offsetof({name}, {field}));'
+            )
+            prints.append(
+                f'printf("{name}.{field}.size %zu\\n",'
+                f" sizeof((({name} *)0)->{field}));"
+            )
+    src = tmp_path / "layout.c"
+    src.write_text(
+        '#include <stddef.h>\n#include <stdio.h>\n#include "whenever.h"\n'
+        "int main(void) {\n" + "\n".join(prints) + "\nreturn 0;\n}\n"
+    )
+    exe = tmp_path / "layout"
+    subprocess.run(
+        [
+            cc,
+            "-std=c99",
+            f"-I{_INCLUDE}",
+            f"-I{sysconfig.get_paths()['include']}",
+            str(src),
+            "-o",
+            str(exe),
+        ],
+        check=True,
+    )
+    out = subprocess.run(
+        [str(exe)], check=True, capture_output=True, text=True
+    ).stdout
+    actual = {
+        k: int(v) for k, v in (line.split() for line in out.splitlines())
+    }
+    assert actual == expected
 
 
 def test_type_slots(api):
@@ -476,13 +557,17 @@ class TestNew:
                 byref(CInstant(0, 1_000_000_000)),
                 *api.tz_id(b"UTC"),
             )
-        for tz_id in [b"", b"Z" * 99, b"Z" * 255]:
+        # 259 bytes: a uint8_t length would have truncated this to "UTC"
+        for tz_id in [b"", b"Z" * 99, b"Z" * 255, b"UTC" + b"Z" * 256]:
             with pytest.raises(TimeZoneNotFoundError):
                 api.new(
                     "zoned_datetime_from_instant",
                     byref(rec),
                     *api.tz_id(tz_id),
                 )
+        tz_id, _ = api.tz_id(b"UTC")
+        with pytest.raises(ValueError, match="negative tz_id_len"):
+            api.new("zoned_datetime_from_instant", byref(rec), tz_id, -1)
 
     def test_zoned_datetime_from_instant_at_the_bounds(self, api):
         first, last = (
@@ -648,10 +733,13 @@ class TestNew:
         rec.tz_id, rec.tz_id_len = api.tz_id(b"Europe/\xff")
         with pytest.raises(ValueError, match="invalid tz_id"):
             api.new("zoned_datetime_new", byref(rec), RAISE, COMPATIBLE)
-        for tz_id in [b"", b"Z" * 99, b"Z" * 255]:
+        for tz_id in [b"", b"Z" * 99, b"Z" * 255, b"UTC" + b"Z" * 256]:
             rec.tz_id, rec.tz_id_len = api.tz_id(tz_id)
             with pytest.raises(TimeZoneNotFoundError):
                 api.new("zoned_datetime_new", byref(rec), RAISE, COMPATIBLE)
+        rec.tz_id, rec.tz_id_len = api.tz_id(b"UTC")[0], -1
+        with pytest.raises(ValueError, match="negative tz_id_len"):
+            api.new("zoned_datetime_new", byref(rec), RAISE, COMPATIBLE)
 
     def test_zoned_datetime_new_longest_tz_id(self, api, ams, tmp_path):
         tz_id = "A" * 99

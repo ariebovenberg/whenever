@@ -47,6 +47,20 @@ Everything else stays.
 A call that works today returns the same result on every 1.x release,
 apart from the cases [not covered](#stability-not-covered).
 
+## What does the C API promise?
+
+The {ref}`C API <c-api>` follows the rules above, with three additions
+for compiled code:
+
+- The records never change. New fields come as new record types.
+- The table only grows at the end.
+- Extractors keep working without an attached thread state,
+  so that a consumer can convert values with the GIL released.
+  The types therefore stay without subclasses,
+  and an object's data never changes after the object is created.
+
+A change that breaks these ships as a second capsule next to `C_API_v1`.
+
 ## How is an API deprecated?
 
 An API that a better one replaces is **deprecated**:

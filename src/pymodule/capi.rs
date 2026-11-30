@@ -5,6 +5,8 @@
 //! `include/whenever.h` is the public declaration. The types here mirror it
 //! field for field and the two change together: within v1 the table only
 //! ever grows at the end, and the records never change.
+//! `tests/test_capi.py` compiles the header and compares its layout with
+//! the ctypes declarations that drive these functions.
 #![allow(non_camel_case_types)]
 
 use crate::{
@@ -69,7 +71,7 @@ pub struct Whenever_ZonedDateTime {
     /// a system time zone without a time zone ID), into the caller's memory
     /// for the duration of a constructor call.
     pub tz_id: *const c_char,
-    pub tz_id_len: u8,
+    pub tz_id_len: Py_ssize_t,
 }
 
 #[repr(C)]
@@ -79,6 +81,8 @@ pub struct Whenever_TimeDelta {
 }
 
 /// 0: written. 1: not exactly this type, nothing written, no exception.
+/// Other values are reserved for "this type, but the record cannot hold the
+/// value", so consumers already treat them as a failure to extract.
 type Extract<R> = unsafe extern "C" fn(*const Whenever_CAPI, *mut PyObject, *mut R) -> c_int;
 /// A new reference, or null with an exception set.
 type New<R> = unsafe extern "C" fn(*const Whenever_CAPI, *const R) -> *mut PyObject;
@@ -115,7 +119,7 @@ pub struct Whenever_CAPI {
         *const Whenever_CAPI,
         *const Whenever_Instant,
         *const c_char,
-        u8,
+        Py_ssize_t,
     ) -> *mut PyObject,
     pub zoned_datetime_new: unsafe extern "C" fn(
         *const Whenever_CAPI,
@@ -169,16 +173,48 @@ pub(crate) fn table(
     })
 }
 
-/// The capsule that publishes `table`, which must outlive it.
-pub(crate) fn capsule(table: &Whenever_CAPI) -> PyReturn {
-    unsafe {
+/// The capsule that publishes `table`, which `module`'s state owns.
+///
+/// The capsule's context holds a strong reference to `module`, so a consumer
+/// that keeps the capsule keeps the table alive without naming the module.
+/// This makes a cycle (module, its dict, the capsule, the module) that the
+/// garbage collector cannot see, because capsules are not tracked by it. So
+/// the module lives until interpreter shutdown, which clears the dicts of
+/// the modules still alive and breaks the cycle. The import system keeps an
+/// extension module that long anyway.
+///
+/// A live module keeps the table valid because only two functions drop the
+/// module state. `module_clear` runs when the garbage collector finds the
+/// module unreachable, and the capsule's untracked reference prevents that.
+/// `module_free` runs when the module's last reference goes. Interpreter
+/// shutdown clears module dicts, not module state. If anything else ever
+/// releases the state, move the table and the type objects out of it.
+///
+/// # Safety
+/// `module` is a live module object whose state owns `table`.
+pub(crate) unsafe fn capsule(table: &Whenever_CAPI, module: *mut PyObject) -> PyReturn {
+    let capsule = unsafe {
         PyCapsule_New(
             (table as *const Whenever_CAPI).cast_mut().cast(),
             CAPSULE_NAME.as_ptr(),
-            None,
+            Some(release_module),
         )
     }
-    .own()
+    .own()?;
+    // SAFETY: `capsule` is a valid capsule, so setting its context cannot
+    // fail; the reference is released by `release_module`.
+    unsafe {
+        Py_INCREF(module);
+        PyCapsule_SetContext(capsule.as_ptr(), module.cast());
+    }
+    Ok(capsule)
+}
+
+/// The capsule's destructor: releases the module reference in its context.
+unsafe extern "C" fn release_module(capsule: *mut PyObject) {
+    // SAFETY: called by CPython with the capsule being destroyed; its context
+    // is the module reference `capsule()` set, or null if that never ran.
+    unsafe { Py_XDECREF(PyCapsule_GetContext(capsule).cast()) }
 }
 
 // --- records <-> domain values -------------------------------------------
@@ -254,7 +290,7 @@ fn offset_value(r: &Whenever_OffsetDateTime) -> Option<OffsetDateTime> {
 fn zoned_record(z: &ZonedDateTime) -> Whenever_ZonedDateTime {
     let (tz_id, tz_id_len) = match z.tz.key.as_deref() {
         // The store rejects IDs of 100 bytes or more, so the length fits.
-        Some(key) => (key.as_ptr().cast(), key.len() as u8),
+        Some(key) => (key.as_ptr().cast(), key.len() as Py_ssize_t),
         None => (core::ptr::null(), 0),
     };
     Whenever_ZonedDateTime {
@@ -280,7 +316,14 @@ fn time_delta_value(r: &Whenever_TimeDelta) -> Option<TimeDelta> {
 //
 // Extractors make no CPython call, so a consumer may run them without an
 // attached thread state: the type check reads `ob_type` as a field, and the
-// payload is immutable for the object's lifetime.
+// payload is immutable for the object's lifetime. The header promises this
+// for all of v1, so it rests on two assumptions that must keep holding:
+// - the types stay final (no `Py_TPFLAGS_BASETYPE`), so an exact pointer
+//   comparison is the whole type check and the layout is known;
+// - a payload is complete when its object is created, and nothing writes
+//   to it later: no lazily computed or cached field.
+// An extractor also never sets an exception, which would need the thread
+// state it does not have; a failure is a return code.
 
 /// The payload of `obj` if its type is exactly `ty`.
 unsafe fn payload<'a, T: PyPayload>(obj: *mut PyObject, ty: *mut PyTypeObject) -> Option<&'a T> {
@@ -437,12 +480,15 @@ constructor!(
 
 /// # Safety
 /// `tz_id` points at `len` readable bytes, or is null.
-unsafe fn tz_id_str<'a>(tz_id: *const c_char, len: u8) -> PyResult<&'a str> {
+unsafe fn tz_id_str<'a>(tz_id: *const c_char, len: Py_ssize_t) -> PyResult<&'a str> {
     if tz_id.is_null() {
         return raise_value_err("tz_id is required");
     }
+    let len = usize::try_from(len)
+        .ok()
+        .ok_or_value_err("negative tz_id_len")?;
     // SAFETY: as documented.
-    str::from_utf8(unsafe { core::slice::from_raw_parts(tz_id.cast::<u8>(), len as usize) })
+    str::from_utf8(unsafe { core::slice::from_raw_parts(tz_id.cast::<u8>(), len) })
         .ok()
         .ok_or_value_err("invalid tz_id")
 }
@@ -451,7 +497,7 @@ unsafe extern "C" fn zoned_datetime_from_instant(
     api: *const Whenever_CAPI,
     rec: *const Whenever_Instant,
     tz_id: *const c_char,
-    tz_id_len: u8,
+    tz_id_len: Py_ssize_t,
 ) -> *mut PyObject {
     catch_panic!({
         // SAFETY: as documented on `date_class` and `tz_id_str`.

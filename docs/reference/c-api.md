@@ -37,26 +37,47 @@ to and from jiff types.
 ```c
 #include "whenever.h"
 
-const Whenever_CAPI *api =
-    (const Whenever_CAPI *)PyCapsule_Import(WHENEVER_CAPSULE_NAME, 0);
-if (api == NULL) {
+/* Keep `capsule` for as long as you use `api`. */
+static int
+import_whenever(PyObject **capsule, const Whenever_CAPI **api)
+{
+    PyObject *module = PyImport_ImportModule("whenever");
+    if (module == NULL) {
+        return -1;
+    }
     /* AttributeError: the pure-Python backend is installed */
-}
-if (strcmp(api->magic, WHENEVER_CAPSULE_NAME) != 0
-    || api->struct_size < (int32_t)sizeof(Whenever_CAPI)) {
-    /* not the table this header describes */
+    *capsule = PyObject_GetAttrString(module, "C_API_v1");
+    Py_DECREF(module);
+    if (*capsule == NULL) {
+        return -1;
+    }
+    *api = PyCapsule_GetPointer(*capsule, WHENEVER_CAPSULE_NAME);
+    if (*api == NULL) {
+        Py_CLEAR(*capsule);
+        return -1;
+    }
+    if (strcmp((*api)->magic, WHENEVER_CAPSULE_NAME) != 0
+        || (*api)->struct_size < (int32_t)sizeof(Whenever_CAPI)) {
+        PyErr_SetString(PyExc_ImportError,
+                        "whenever.C_API_v1 is not the table whenever.h describes");
+        Py_CLEAR(*capsule);
+        return -1;
+    }
+    return 0;
 }
 ```
 
-`PyCapsule_Import` imports `whenever` and reads the attribute, so a module
-that imports per interpreter gets that interpreter's table. Every function
-takes the table as its first argument; pass the pointer the capsule handed
-out, never a copy of the struct.
+A module that imports per interpreter gets that interpreter's table, with
+that interpreter's type objects. If your module supports subinterpreters,
+keep the capsule in its module state, not in a static. Every
+function takes the table as its first argument; pass the pointer the
+capsule handed out, never a copy of the struct.
 
-The table and the type objects belong to the `whenever._whenever` module.
-A consumer that keeps the pointer past the import holds a reference to that
-module alongside it, so that an unload of `whenever` cannot free the table
-under it. `pyo3-whenever` does.
+Keep the capsule object for as long as you use the table. The capsule holds
+a reference to the module that owns the table and the type objects, so the
+table cannot be freed while you hold the capsule. `PyCapsule_Import`
+returns only the pointer, which is why the example reads the attribute
+instead. `pyo3-whenever` keeps the capsule the same way.
 
 ## Records
 
@@ -67,7 +88,10 @@ value, in host byte order: `Whenever_Date`, `Whenever_Time`,
 field's range.
 
 A `Whenever_ZonedDateTime` carries its time zone ID as a byte range the
-record never owns: a pointer and a length, not NUL-terminated. Extracted,
+record never owns: a pointer and a `Py_ssize_t` length, not NUL-terminated.
+The length is as wide as the lengths in CPython's own API, so passing
+`strlen()` of a long string cannot truncate it into the name of another
+time zone. Extracted,
 the pointer leads into the object and stays valid while the caller holds a
 reference to it. Passed to a constructor, it is the caller's memory, read
 during the call only; `whenever` keeps its own copy of the ID, so a `&str`
@@ -84,7 +108,11 @@ zone and extracts like any other.
 **Extractors** such as `date_extract` fill a record from an object. They
 return `0` when the object is exactly the type, and `1` otherwise, writing
 nothing and setting no exception, so trying each type in turn costs no
-more than the type checks. The table's type slots (`DateType` and the others)
+more than the type checks. Other values are reserved for an object of the
+right type whose value the record cannot hold. No extractor returns one
+yet. Treat any value other than `0` and `1` as a failure to extract, and
+raise your own exception: an extractor never sets one, because that would
+need the thread state it does not require. The table's type slots (`DateType` and the others)
 serve a consumer that dispatches on `Py_TYPE(obj)` first; the types have no
 subclasses.
 
@@ -108,13 +136,23 @@ like any C API call that creates objects.
 
 Extractors do not. They make no CPython call: the type check reads the
 object's type pointer, and the payload is immutable for the object's
-lifetime. A consumer may run them on any thread, with the GIL released.
+lifetime. A consumer may run them on any thread, with the GIL released,
+for example to convert a column of values in parallel.
 It must hold a strong reference to the object during the call, and for as
 long as it reads the time zone ID the record points into.
+
+This holds for all of v1. It rests on two properties that `whenever` keeps
+for that reason: the types have no subclasses, so the type check is one
+pointer comparison, and an object's payload is complete when the object is
+created and never changes after.
 
 ## Versioning
 
 The records never change, and within v1 the table only grows at the end.
+A record cannot grow, because the consumer allocates it: a larger record
+would overrun the memory that a consumer built against an older header
+allocated. A record that needs more fields arrives as a new type, with new
+functions appended to the table.
 `struct_size` says how far the providing build's table goes, and
 `version_minor` is bumped when fields are appended; check both before using
 a field this header did not list when the consumer was built. A breaking
