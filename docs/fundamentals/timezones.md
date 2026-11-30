@@ -101,7 +101,7 @@ Understanding their strengths and limitations helps avoid subtle bugs and incorr
 
 ## Time zones in `whenever`
 
-Whenever has two classes for dealing with time zones:
+`whenever` has two classes for dealing with time zones:
 
 - {class}`~whenever.OffsetDateTime` represents a local date and time with a fixed UTC offset.
   It does not retain daylight saving or historical rules; see
