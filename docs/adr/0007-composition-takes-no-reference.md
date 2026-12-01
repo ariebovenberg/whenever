@@ -37,7 +37,7 @@ algebraic terms, `⊕` breaks the action law `(a ⊕ b) · d == b · (a · d)`.
   removed it and now refuses calendar composition outright.
 - **Refuse composition with years or months**, as Temporal and jiff do.
   Rejected: Temporal's `Duration` balances on `add()`, which needs a
-  reference. whenever's deltas stay itemized, so `P1M + P1M = P2M` is well
+  reference. `whenever`'s deltas stay itemized, so `P1M + P1M = P2M` is well
   defined and often wanted: the second monthly renewal after January 31 is
   `start + 2 months`. See the design page's "flagged, not forbidden".
 - **No warning**, as java.time's `Period.plus()`, Joda, Noda, and

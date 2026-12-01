@@ -57,10 +57,10 @@ the corresponding value.
 
 Month and weekday names are English, whatever the locale.
 
-:::{admonition} Why are Whenever's patterns different?
+:::{admonition} Why are `whenever`'s patterns different?
 :class: important
 
-Whenever deliberately avoids classic datetime-pattern footguns. `Y` is always
+`whenever` deliberately avoids classic datetime-pattern footguns. `Y` is always
 the calendar year, never the ISO week-numbering year. `H` is the 24-hour clock,
 as in almost all other datetime libraries, while the distinct `i` is the
 12-hour clock and makes a missing AM/PM specifier detectable. `D` is always the
@@ -276,7 +276,7 @@ it disappear with the seconds.
 
 ## Comparison with strftime
 
-The following table maps common `strftime` directives to Whenever patterns:
+The following table maps common `strftime` directives to `whenever` patterns:
 
 | strftime | Pattern | Notes |
 |:---------|:--------|:------|

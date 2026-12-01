@@ -32,7 +32,7 @@ names remain, and `pytz` is still widely used, adding to the confusion.
 
 ## How `whenever` solves this
 
-Whenever uses the IANA time zone database by default:
+`whenever` uses the IANA time zone database by default:
 
 ```python
 >>> from whenever import ZonedDateTime

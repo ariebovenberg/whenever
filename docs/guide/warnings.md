@@ -43,7 +43,7 @@ needs separate handling.
 
 ## Turn warnings into errors
 
-For application code, **turn whenever's warnings into exceptions** as early as
+For application code, **turn `whenever`'s warnings into exceptions** as early as
 possible — typically in your module's setup or at
 the top of your application entry point:
 

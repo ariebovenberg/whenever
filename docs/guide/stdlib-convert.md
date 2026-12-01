@@ -26,7 +26,7 @@ or pass the standard library object directly to the constructor:
 datetime.datetime(2025, 4, 19, 15, 30, tzinfo=datetime.timezone.utc)
 ```
 
-| *whenever* class           | {mod}`datetime` equivalent                                   | *to* {mod}`datetime`              | *from* {mod}`datetime`                                              |
+| `whenever` class           | {mod}`datetime` equivalent                                   | *to* {mod}`datetime`              | *from* {mod}`datetime`                                              |
 |:---------------------------|:-------------------------------------------------------------|:----------------------------------|:--------------------------------------------------------------------|
 | {class}`Instant`           | {class}`~datetime.datetime` with {data}`~datetime.UTC`       | {meth}`~Instant.to_stdlib`        | `Instant(py_datetime)`                                              |
 | {class}`ZonedDateTime`     | {class}`~datetime.datetime` with {class}`~zoneinfo.ZoneInfo` | {meth}`~ZonedDateTime.to_stdlib` [^system-tz] | `ZonedDateTime(py_datetime, disambiguation=, offset_mismatch=)` |
@@ -84,9 +84,9 @@ so both go through the same
 {ref}`resolution flow <resolving-local-times>`. The constructor accepts
 `offset_mismatch=` and `disambiguation=`, and raises
 {exc}`~whenever.InvalidOffsetError` by default when the standard library's
-rules and *whenever*'s own rules disagree. A local time in a gap is the
+rules and `whenever`'s own rules disagree. A local time in a gap is the
 exception: under [PEP 495](https://peps.python.org/pep-0495/) the datetime
-still names one instant, which its `fold` selects, and *whenever* takes that
+still names one instant, which its `fold` selects, and `whenever` takes that
 instant without applying `disambiguation=`.
 
 {class}`~zoneinfo.ZoneInfo` subclasses are accepted. `timezone.utc`, pytz,

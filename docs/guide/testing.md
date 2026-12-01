@@ -48,12 +48,12 @@ pass it to `move_to()`. A time patch is either
 ticking patch, shifts apply to the patched current instant at the moment of
 the call and the clock then continues ticking from the result.
 
-The patch affects only Whenever's current-time functions. Its state is global
+The patch affects only `whenever`'s current-time functions. Its state is global
 to the interpreter/module and therefore visible to every thread. Overlapping
 or nested patches raise {exc}`RuntimeError`, as does using a handle after its
 context exits. Decorator use does not inject the handle into the decorated
 function; use a `with` statement when you need it. In free-threaded builds,
-Whenever synchronizes access to this global state.
+`whenever` synchronizes access to this global state.
 
 :::{tip}
 

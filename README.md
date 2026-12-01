@@ -13,7 +13,7 @@
 Do you cross your fingers every time you work with Python's datetime—hoping that you didn't
 mix naive and aware, or run into one of its [other pitfalls](https://whenever.readthedocs.io/en/latest/stdlib-pitfalls/index.html)?
 
-*Whenever* takes the guesswork out, bringing **well-established concepts** from
+`whenever` takes the guesswork out, bringing **well-established concepts** from
 [modern libraries](#acknowledgements) in other languages to Python.
 Mixing up naive and aware becomes a **typechecker error** instead of a bug you find in production,
 and DST is handled correctly in **all** arithmetic.
@@ -82,11 +82,11 @@ Two points stand out:
 ## Why not other libraries?
 
 There are two other popular third-party libraries, but they don't (fully)
-address these issues. Here's how they compare to *whenever* and the standard library:
+address these issues. Here's how they compare to `whenever` and the standard library:
 
 <div align="center">
 
-|                   | Whenever | datetime | Arrow | Pendulum |
+|                   | `whenever` | datetime | Arrow | Pendulum |
 |-------------------|:--------:|:--------:|:-----:|:--------:|
 |      DST-safe     |     ✅    |     ❌    |   ❌   |     ⚠️    |
 | Typed aware/naive |     ✅    |     ❌    |   ❌   |     ❌    |
@@ -108,7 +108,7 @@ from the clock, and until 3.3, `+` inspected the call stack to guess which
 semantics the caller expected. Bugs follow: `today()` can even return yesterday.
 [Full comparison →](https://whenever.readthedocs.io/en/latest/why-not-pendulum.html)
 
-## Why use whenever?
+## Why use `whenever`?
 
 - 🌐 DST-safe arithmetic
 - 🛡️ Typesafe API prevents common bugs
@@ -130,7 +130,7 @@ semantics the caller expected. Bugs follow: `today()` can even return yesterday.
 pip install whenever
 ```
 
-*Whenever* supports Python 3.10 and newer. Platform wheels include the Rust
+`whenever` supports Python 3.10 and newer. Platform wheels include the Rust
 extension; a pure-Python wheel covers other platforms, and PyPy and GraalVM
 load the pure-Python backend automatically. To choose the pure-Python backend
 yourself, see the
@@ -197,7 +197,7 @@ or [API reference](https://whenever.readthedocs.io/en/latest/reference/datetime.
 
 ## Stability policy
 
-*Whenever* follows semantic versioning.
+`whenever` follows semantic versioning.
 Version 0.11 establishes the 1.0 API: unless significant issues arise,
 1.0 differs from it only by removing the spellings 0.11 deprecates.
 Breaking changes are meticulously explained in the changelog.
@@ -206,28 +206,28 @@ will help you adjust to any API changes.
 
 ## License
 
-*Whenever* is licensed under the MIT License.
+`whenever` is licensed under the MIT License.
 The binary wheels contain Rust dependencies which are licensed under
 similarly permissive licenses (MIT, Apache-2.0, and others).
 For more details, see the licenses included in the distribution.
 
 ## Acknowledgements
 
-*Whenever* draws from decades of datetime library design across multiple languages:
+`whenever` draws from decades of datetime library design across multiple languages:
 
 - **[Noda Time](https://nodatime.org/)** and **[Joda Time](https://www.joda.org/joda-time/)**
-  pioneered the concept-per-type approach that makes *whenever* possible.
-  Noda Time's type hierarchy directly inspired *whenever*'s design.
+  pioneered the concept-per-type approach that makes `whenever` possible.
+  Noda Time's type hierarchy directly inspired `whenever`'s design.
 
 - **[Temporal](https://tc39.es/proposal-temporal/docs/)** (JavaScript proposal)
   provided inspiration for handling complex cases around DST ambiguity and rounding.
   After years of TC39 design work, Temporal's API
-  is extraordinarily thorough. *Whenever* benefits from those hard-won insights.
+  is extraordinarily thorough. `whenever` benefits from those hard-won insights.
 
-- **Python's `datetime` module** is used extensively in *whenever*'s pure-Python backend
+- **Python's `datetime` module** is used extensively in `whenever`'s pure-Python backend
   for low-level date/time handling.
 
-- *Whenever* also borrows a few nifty ideas from [Jiff](https://github.com/BurntSushi/jiff):
+- `whenever` also borrows a few nifty ideas from [Jiff](https://github.com/BurntSushi/jiff):
   A modern datetime library in Rust which takes inspiration from Temporal.
 
 - The benchmark comparison graph is adapted from the [Ruff](https://github.com/astral-sh/ruff) project.

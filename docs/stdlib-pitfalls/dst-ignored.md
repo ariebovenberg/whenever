@@ -44,7 +44,7 @@ and convert to local time only for display.
 
 ## How `whenever` solves this
 
-Whenever performs arithmetic in an intuitive, {ref}`DST-safe <arithmetic2>`, manner by default:
+`whenever` performs arithmetic in an intuitive, {ref}`DST-safe <arithmetic2>`, manner by default:
 
 ```python
 >>> bedtime = ZonedDateTime(2023, 3, 25, 22, tz="Europe/Paris")

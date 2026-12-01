@@ -21,7 +21,7 @@ full_rest = bedtime + timedelta(hours=8)
 # It returns 6am, but should be 7am—because we skipped an hour due to DST!
 ```
 
-*Whenever* takes the guesswork out, bringing **well-established concepts**
+`whenever` takes the guesswork out, bringing **well-established concepts**
 from modern datetime libraries in other languages to Python.
 Mixing up naive and aware becomes a **typechecker error** instead of a bug you find in
 production, and DST is handled correctly in **all** arithmetic:

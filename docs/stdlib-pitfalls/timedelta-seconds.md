@@ -51,7 +51,7 @@ and the problem often only shows up with negative or large durations.
 
 ## How `whenever` solves this
 
-Whenever's {class}`~whenever.TimeDelta` hides its internal representation
+`whenever`'s {class}`~whenever.TimeDelta` hides its internal representation
 and provides a single way to get the duration in various units:
 
 ```python

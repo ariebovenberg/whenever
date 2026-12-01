@@ -27,7 +27,7 @@ datetime.today()  # fun exercise: what does this return?
 
 ## How `whenever` solves this
 
-Whenever separates the concepts of date and datetime completely.
+`whenever` separates the concepts of date and datetime completely.
 There is no inheritance relationship between `Date` and `PlainDateTime`/`ZonedDateTime`.
 This means you can catch mistakes with a type checker, and all comparisons behave intuitively:
 

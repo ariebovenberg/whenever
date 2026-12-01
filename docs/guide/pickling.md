@@ -37,7 +37,7 @@ representation, offset, and time zone ID without a warning:
 True
 ```
 
-If a political decision changes the applicable offset, Whenever preserves the
+If a political decision changes the applicable offset, `whenever` preserves the
 original instant and rebuilds the local representation using the current
 rules. A hypothetical example: a pickle of
 `2030-06-01 12:00+02:00[Europe/Paris]` written today would load as

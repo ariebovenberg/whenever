@@ -55,7 +55,7 @@ IDs that differ only in case.
 
 ## How `whenever` solves this
 
-Whenever matches ASCII casing portably and exposes the database spelling:
+`whenever` matches ASCII casing portably and exposes the database spelling:
 
 ```python
 >>> ZonedDateTime(2024, 3, 31, 3, 30, tz="europe/amsterdam")

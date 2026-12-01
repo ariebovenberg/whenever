@@ -182,7 +182,7 @@ ZonedDateTime("2024-03-10 12:00:00-06:00[America/Denver]")
 
 When the originating time zone is known, associate it **before** doing the
 arithmetic using {meth}`~whenever.OffsetDateTime.assume_tz`; see the complete
-{ref}`offset mismatch <offset-mismatch>` flow. Whenever emits
+{ref}`offset mismatch <offset-mismatch>` flow. `whenever` emits
 {class}`~whenever.StaleOffsetWarning` for operations that preserve an offset
 which may no longer apply in its original regional context.
 

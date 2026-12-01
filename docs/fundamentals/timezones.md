@@ -127,5 +127,5 @@ local times occur twice and others not at all. Input containing both a numeric
 offset and a time zone can also contain a conflict.
 
 The next fundamental concept is {ref}`local-time ambiguity <ambiguity2>`.
-For Whenever's complete resolution flow, including offset mismatches, see
+For `whenever`'s complete resolution flow, including offset mismatches, see
 {ref}`resolving-local-times`.

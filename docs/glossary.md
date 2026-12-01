@@ -10,7 +10,7 @@ myst:
 (glossary)=
 # Glossary
 
-The words whenever uses, one entry per term. Each entry settles the name,
+The words `whenever` uses, one entry per term. Each entry settles the name,
 lists under *Also called* what other libraries and standards call the same
 thing, and links to the page that explains the concept.
 
@@ -208,7 +208,7 @@ compatibility shim
   Also called *wrapper*, *alias*, and *legacy path*.
 
 time patch
-  A test-only override of the current time as Whenever sees it, created by
+  A test-only override of the current time as `whenever` sees it, created by
   `patch_current_time()` and driven through its `TimePatch` handle. Either
   frozen (holds one instant) or ticking (advances from it).
   Also called *mocked time* and *fake clock*; *frozen time* names only the

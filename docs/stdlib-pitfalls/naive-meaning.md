@@ -43,7 +43,7 @@ But this behavior {ref}`also has drawbacks <stdlib-system-tz>`.
 
 ## How `whenever` solves this
 
-Whenever's `PlainDateTime` type is always explicitly detached from any time zone.
+`whenever`'s `PlainDateTime` type is always explicitly detached from any time zone.
 It never assumes any implicit meaning, and cannot be mixed with types that carry a time zone
 without explicit conversion:
 

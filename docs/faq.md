@@ -225,7 +225,7 @@ of applications. This decision is consistent with other modern libraries
 (e.g. NodaTime, Temporal) and standards (RFC 5545, the UNIX timestamp convention) which do
 not support leap seconds.
 
-However, *whenever* does accept leap seconds during parsing, normalizing
+However, `whenever` does accept leap seconds during parsing, normalizing
 them to the previous second (59). This applies to ISO 8601, RFC 2822, and
 [patterns](pattern-format).
 
@@ -384,7 +384,7 @@ out [Ry](https://pypi.org/project/ry/).
 ## Why aren't all operators supported for all types?
 
 Some operators may be conspicuously missing for certain types, even
-though they could be implemented. Whenever provides operators where their
+though they could be implemented. `whenever` provides operators where their
 meaning is useful and can be documented clearly.
 
 For example, dates and datetimes support applying itemized deltas with `+`

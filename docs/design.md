@@ -44,7 +44,7 @@ account for DST, but may be acceptable if the user knows
 DST isn't relevant for their use case, or accepts the possibility
 of an incorrect result some of the time.
 
-Whenever allows these operations and emits a
+`whenever` allows these operations and emits a
 {class}`warning <whenever.PotentialDstBugWarning>` instead, because three
 audiences need three different things from the same call:
 

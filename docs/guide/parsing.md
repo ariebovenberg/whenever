@@ -14,7 +14,7 @@ patterns for everything else.
 
 ## ISO 8601
 
-All types in *whenever* use ISO 8601 as their canonical string representation.
+All types in `whenever` use ISO 8601 as their canonical string representation.
 This representation is round-trippable except in the uncommon case of a zoned
 datetime backed by a system time zone without a time zone ID (see
 {ref}`systemtime`).
