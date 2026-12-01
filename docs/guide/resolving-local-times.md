@@ -177,7 +177,7 @@ The diagram in [PEP 495](https://peps.python.org/pep-0495/#mind-the-gap)
 illustrates why extrapolating across the gap is useful.
 ```
 
-If `disambiguation` is omitted, Whenever uses `"compatible"` but emits
+If `disambiguation` is omitted, `whenever` uses `"compatible"` but emits
 {class}`~whenever.ImplicitDisambiguationWarning` only when a repeated or
 skipped local time is actually encountered. Passing
 `disambiguation="compatible"` explicitly makes that choice without a warning.

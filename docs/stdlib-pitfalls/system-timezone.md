@@ -36,7 +36,7 @@ That means the resulting datetime is not safe for arithmetic across DST transiti
 
 ## How `whenever` solves this
 
-Whenever makes converting to the system time zone an explicit operation,
+`whenever` makes converting to the system time zone an explicit operation,
 and never assumes this intention implicitly.
 
 This is the case when giving a `PlainDateTime` a time zone:

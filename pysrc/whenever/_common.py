@@ -105,7 +105,7 @@ PLAIN_RELATIVE_TO_UNAWARE_MSG = (
 
 STALE_OFFSET_CALENDAR_MSG = (
     "You are calculating calendar units relative to an OffsetDateTime. Because "
-    "it contains only a fixed offset, Whenever must assume that the offset "
+    "it contains only a fixed offset, `whenever` must assume that the offset "
     "remains constant throughout the calculation. That offset may be stale "
     "relative to the source time zone during part of the period if the value "
     "represents a region that crosses a DST or other rule change. Use a "
@@ -129,7 +129,7 @@ PLAIN_SHIFT_UNAWARE_MSG = (
 )
 
 DAYS_NOT_ALWAYS_24H_MSG = (
-    "You are using days or weeks as exact time, so Whenever will treat each day "
+    "You are using days or weeks as exact time, so `whenever` will treat each day "
     "as exactly 24 hours. A calendar day can be 23 or 25 hours during a DST "
     "transition, so this may differ from calendar arithmetic. If you mean "
     "calendar days, perform the operation on a ZonedDateTime or pass "

@@ -134,7 +134,9 @@ CI runs this coverage check on Python 3.14.
 - **Spelling**: *time zone* in prose, `timezone` in identifiers; *time zone
   ID*, never *identifier*; *fold* and *gap* name intervals, never one local
   time; *ambiguity* is the umbrella word; *daylight saving time*, lowercase
-  and unhyphenated, *DST* as the abbreviation.
+  and unhyphenated, *DST* as the abbreviation; the library is `whenever`,
+  in code font and lowercase even opening a sentence, except in the H1
+  wordmark and in text without markup, such as front-matter descriptions.
 - **Attribute or method**: a field of the value's own notation (`year`,
   `offset`, `tz_id`, `week`) is an attribute; everything derived
   (`day_of_week()`, `days_in_month()`, `is_repeated()`) is a method.

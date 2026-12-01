@@ -19,7 +19,7 @@ Values of different types are equal and order only within the exact family
 ({class}`~whenever.Instant`, {class}`~whenever.OffsetDateTime`,
 {class}`~whenever.ZonedDateTime`): outside the exact family, `==` across types
 is `False` and `<` raises {exc}`TypeError`.
-No *whenever* value equals a standard-library value, and an
+No `whenever` value equals a standard-library value, and an
 itemized delta, though a {class}`~collections.abc.Mapping`, never equals a
 `dict`.
 `hash()` agrees with `==` on every type: values that compare equal hash alike,
