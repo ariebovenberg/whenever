@@ -3,8 +3,8 @@ myst:
   html_meta:
     description: >-
       The whenever C API for extension modules: the C_API_v1 capsule, its
-      records and functions, the threading and versioning contract, and the
-      include/whenever.h header.
+      records and functions, the threading, lifetime, and versioning contract,
+      and the include/whenever.h header.
 ---
 
 (c-api)=

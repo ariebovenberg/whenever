@@ -3,8 +3,8 @@ myst:
   html_meta:
     description: >-
       The whenever 1.x compatibility promise: which changes a release may make,
-      how an API is deprecated, provisional APIs, warnings, security fixes, and
-      what the promise does not cover.
+      what the C API promises, how an API is deprecated, provisional APIs,
+      warnings, security fixes, and what the promise does not cover.
 ---
 
 (stability)=

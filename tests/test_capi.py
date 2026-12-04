@@ -213,14 +213,16 @@ _INCLUDE = Path(__file__).parents[1] / "include"
 
 def test_header_layout(tmp_path):
     """The header and the ctypes declarations agree on the size of every
-    struct, and the offset and size of every field. The other tests call the Rust functions through the ctypes
-    declarations, so together they keep the three copies of the layout
-    (header, ctypes, Rust) in step."""
+    struct, and the offset and size of every field. The other tests call the
+    Rust functions through the ctypes declarations, so together they keep the
+    three copies of the layout (header, ctypes, Rust) in step."""
     cc = shutil.which("cc")
     if cc is None or not (_INCLUDE / "whenever.h").exists():
         pytest.skip("needs a C compiler and the header")
     expected: dict[str, int] = {}
-    prints = []
+    # The compiler on PATH may target another architecture than this
+    # interpreter, such as a 64-bit MinGW next to a 32-bit Python.
+    prints = ['printf("pointer %zu\\n", sizeof(void *));']
     for name, struct in _LAYOUT.items():
         expected[name] = ctypes.sizeof(struct)
         prints.append(f'printf("{name} %zu\\n", sizeof({name}));')
@@ -260,6 +262,8 @@ def test_header_layout(tmp_path):
     actual = {
         k: int(v) for k, v in (line.split() for line in out.splitlines())
     }
+    if actual.pop("pointer") != ctypes.sizeof(c_void_p):
+        pytest.skip("the C compiler targets another pointer size")
     assert actual == expected
 
 
