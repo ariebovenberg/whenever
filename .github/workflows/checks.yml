@@ -261,7 +261,7 @@ jobs:
         env:
           WHENEVER_NO_BUILD_RUST_EXT: "1"
       # make check-deps, through the action so Dependabot updates cargo-deny
-      - uses: EmbarkStudios/cargo-deny-action@17aeb3c839e42274e2b8adf721c8c65edfdc74dd # v2.1.3
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
 
   typecheck:
     name: Typecheck Python code, ${{ matrix.no_build_ext && 'pure Python' || 'Rust extension' }}
