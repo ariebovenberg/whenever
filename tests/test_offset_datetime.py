@@ -1354,6 +1354,15 @@ class TestSince:
         b = OffsetDateTime(2023, 2, 14, offset=hours(9))
         assert a.since(b, total=unit) == expected
 
+    def test_total_exact_unit_rounds_once(self):
+        a = OffsetDateTime(2024, 6, 1, nanosecond=1, offset=hours(9))
+        b = OffsetDateTime(2024, 1, 1, offset=hours(9))
+        # 152 days and 1 ns, divided once
+        assert (
+            a.since(b, total="seconds")
+            == 13_132_800_000_000_001 / 1_000_000_000
+        )
+
     @pytest.mark.parametrize(
         "kwargs, match",
         [

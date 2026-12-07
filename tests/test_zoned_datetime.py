@@ -3556,6 +3556,25 @@ class TestSince:
         b = ZonedDateTime(2023, 2, 14, tz="Asia/Tokyo")
         assert a.since(b, total=unit) == expected
 
+    def test_total_calendar_unit_rounds_once(self):
+        a = ZonedDateTime(2024, 5, 1, 1, nanosecond=1, tz="Europe/Amsterdam")
+        b = ZonedDateTime(2024, 1, 1, tz="Europe/Amsterdam")
+        # 121 days (1 hour was lost to DST) and 1 ns of 2024's 366 days,
+        # divided once
+        assert (
+            a.since(b, total="years")
+            == 10_454_400_000_000_001 / 31_622_400_000_000_000
+        )
+
+    def test_total_exact_unit_rounds_once(self):
+        a = ZonedDateTime(2024, 6, 1, nanosecond=1, tz="UTC")
+        b = ZonedDateTime(2024, 1, 1, tz="UTC")
+        # 152 days and 1 ns, divided once
+        assert (
+            a.since(b, total="seconds")
+            == 13_132_800_000_000_001 / 1_000_000_000
+        )
+
     @pytest.mark.parametrize(
         "a, b, units, kwargs, expect",
         [

@@ -3,7 +3,7 @@ use core::ptr::null_mut as NULL;
 use pyo3_ffi::*;
 
 pub(crate) use crate::domain::offset_datetime::OffsetDateTime;
-use crate::domain::time_delta::ParseError;
+use crate::domain::time_delta::{ParseError, div_nanos};
 
 use crate::classes::plain_datetime::DateTimeBoundaryUnit;
 use crate::{
@@ -951,7 +951,7 @@ fn offset_since(
                     if unit_nanos == 1 {
                         nanos.to_py()
                     } else {
-                        (nanos as f64 / unit_nanos as f64).to_py()
+                        div_nanos(nanos, unit_nanos.into()).to_py()
                     }
                 }
                 Err(_) => {

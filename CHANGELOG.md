@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+**Fixed**
+
+- `TimeDelta.total()`, `TimeDelta / TimeDelta`, and `since()`/`until()`
+  with `total=` now return the correctly rounded float in the Rust
+  extension, as the pure-Python backend does. Spans longer than about
+  104 days could come out one unit in the last place off
+  (`TimeDelta(seconds=5_053_016_787).total("seconds")` gave
+  `5053016787.000001`).
+
 ## 0.11.0 (2026-10-02)
 
 This release is intended as a soft 1.0 release: it establishes the planned
