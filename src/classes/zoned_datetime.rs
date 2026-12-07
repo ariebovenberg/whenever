@@ -25,6 +25,7 @@ use crate::{
         local::{LocalMapping, ResolveError, ResolvePolicy},
         scalar::*,
         shift::DateTimeShift,
+        time_delta::div_nanos,
         units::*,
     },
     py::*,
@@ -1333,7 +1334,7 @@ fn zoned_since_float(
             if unit_nanos == 1 {
                 nanos.to_py()
             } else {
-                (nanos as f64 / unit_nanos as f64).to_py()
+                div_nanos(nanos, unit_nanos.into()).to_py()
             }
         }
         Err(calendar_unit) => {

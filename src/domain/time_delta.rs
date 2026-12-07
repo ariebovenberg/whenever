@@ -53,8 +53,9 @@ impl TimeDelta {
         })
     }
 
-    pub(crate) fn to_nanos_f64(self) -> f64 {
-        self.secs.get() as f64 * 1e9 + self.subsec.get() as f64
+    /// The ratio of two deltas, as Python's `int / int` computes it.
+    pub(crate) fn ratio(self, other: TimeDelta) -> f64 {
+        div_nanos(self.total_nanos(), other.total_nanos())
     }
 
     /// Scale by a float, rounding half-even to the nearest nanosecond.
@@ -288,6 +289,32 @@ impl fmt::Display for TimeDelta {
     }
 }
 
+/// Divide two nanosecond counts with a single rounding to the nearest
+/// float, as Python's `int / int` does. Converting each count to a float
+/// first rounds twice once a count exceeds 2**53 (about 104 days).
+pub(crate) fn div_nanos(num: i128, den: i128) -> f64 {
+    debug_assert!(den != 0);
+    const EXACT: u128 = 1 << f64::MANTISSA_DIGITS;
+    let (a, b) = (num.unsigned_abs(), den.unsigned_abs());
+    if a == 0 || (a <= EXACT && b <= EXACT) {
+        // Both convert exactly, so the division rounds only once
+        return num as f64 / den as f64;
+    }
+    // Scale so the integer quotient has 55 or 56 bits: more than a float
+    // holds, leaving room for a sticky bit below the rounding bit.
+    // Delta nanoseconds fit in 70 bits, so neither shift overflows.
+    let shift = 55 - (a.ilog2() as i32 - b.ilog2() as i32);
+    let (a, b) = if shift >= 0 {
+        (a << shift, b)
+    } else {
+        (a, b << -shift)
+    };
+    let q = (a / b) | u128::from(a % b != 0);
+    // Rounds once (ties to even); the power of two scales back exactly
+    let mag = q as f64 * f64::from_bits(((1023 - shift) as u64) << 52);
+    if (num < 0) != (den < 0) { -mag } else { mag }
+}
+
 pub(crate) fn fmt_components_abs(delta: TimeDelta, result: &mut String) {
     let TimeDelta { secs, subsec } = delta;
     debug_assert!(secs.get() >= 0);
@@ -434,5 +461,28 @@ impl DeltaIncrement {
 
     pub(crate) fn total_nanos(self) -> i128 {
         self.0
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn div_nanos_rounds_once() {
+        const NS: i128 = 1_000_000_000;
+        // Converting 5_053_016_787 * 10**9 to a float first gives ...787.000001
+        assert_eq!(div_nanos(5_053_016_787 * NS, NS), 5_053_016_787.0);
+        assert_eq!(div_nanos(-5_053_016_787 * NS, NS), -5_053_016_787.0);
+        assert_eq!(div_nanos(5_053_016_787 * NS, -NS), -5_053_016_787.0);
+        // 150 days and 1 ns: the nanosecond survives
+        assert_eq!(div_nanos(12_960_000 * NS + 1, NS), 12_960_000.000_000_002);
+        // Small values take the plain float path
+        assert_eq!(div_nanos(3 * NS + 1, NS), 3.000_000_001);
+        assert_eq!(div_nanos(1, 3), 1.0 / 3.0);
+        assert!(div_nanos(0, -(1 << 60)).is_sign_negative());
+        // Large divisor
+        assert_eq!(div_nanos(1 << 60, 3 << 60), 1.0 / 3.0);
+        assert_eq!(div_nanos((1 << 68) + 1, 1 << 68), 1.0);
     }
 }
