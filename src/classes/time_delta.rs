@@ -16,7 +16,7 @@ use crate::{
     domain::{
         difference::{self, DifferenceSpec, DifferenceUnitSet, ExactUnit, TotalUnit},
         scalar::*,
-        time_delta::ParseError,
+        time_delta::{ParseError, div_nanos},
         units::*,
     },
     py::*,
@@ -346,9 +346,7 @@ fn __truediv__(a_obj: PyObj, b_obj: PyObj) -> PyReturn {
             if other.is_zero() {
                 raise(exc_zero_division_error(), "division by zero")?
             }
-            Ok(Some(
-                (slf.total_nanos() as f64 / other.total_nanos() as f64).to_py()?,
-            ))
+            Ok(Some(slf.ratio(*other).to_py()?))
         } else {
             Ok(None)
         }
@@ -764,7 +762,7 @@ fn total(
                     1,
                 )?;
             }
-            return (slf.to_nanos_f64() / u.in_nanos() as f64).to_py();
+            return div_nanos(slf.total_nanos(), u.in_nanos().into()).to_py();
         }
         // FUTURE: fast early exit for zero
         Err(calendar_unit) => calendar_unit,

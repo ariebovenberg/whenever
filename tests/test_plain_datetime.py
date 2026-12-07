@@ -1010,6 +1010,23 @@ class TestSince:
         with warns_here(NaiveArithmeticWarning):
             assert a.since(b, total=unit) == expected
 
+    def test_total_calendar_unit_rounds_once(self):
+        a = PlainDateTime(2024, 5, 1, 12, nanosecond=1)
+        b = PlainDateTime(2024, 1, 1)
+        # 121.5 days and 1 ns of 2024's 366 days, divided once
+        assert (
+            a.since(b, total="years")
+            == 10_497_600_000_000_001 / 31_622_400_000_000_000
+        )
+
+    def test_total_exact_unit_rounds_once(self):
+        a = PlainDateTime(2024, 6, 1, nanosecond=1)
+        b = PlainDateTime(2024, 1, 1)
+        # 152 days and 1 ns, divided once
+        with warns_here(NaiveArithmeticWarning):
+            result = a.since(b, total="seconds")
+        assert result == 13_132_800_000_000_001 / 1_000_000_000
+
     @pytest.mark.parametrize(
         ("kwargs", "exc", "message"),
         [

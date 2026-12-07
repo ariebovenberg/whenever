@@ -561,7 +561,7 @@ pub(crate) fn zoned_calendar_total(
     let fraction = if expand == trunc {
         0.0
     } else {
-        a_inst.diff(trunc).total_nanos() as f64 / expand.diff(trunc).total_nanos() as f64
+        a_inst.diff(trunc).ratio(expand.diff(trunc))
     };
     Some(trunc_amount as f64 + (expand_amount - trunc_amount) as f64 * fraction)
 }
