@@ -22,6 +22,7 @@ use crate::{
         difference::{self, CalendarIncrement, DifferenceSpec, DifferenceUnitSet},
         local::ResolvePolicy,
         scalar::*,
+        time_delta::div_nanos,
         units::*,
     },
     py::*,
@@ -695,7 +696,7 @@ pub(crate) fn plain_since_float(
             if unit_nanos == 1 {
                 nanos.to_py()
             } else {
-                (nanos as f64 / unit_nanos as f64).to_py()
+                div_nanos(nanos, unit_nanos.into()).to_py()
             }
         }
         Err(calendar_unit) => {
@@ -727,10 +728,9 @@ pub(crate) fn total_calendar_plain(
     .ok_or_range_err()?;
     let trunc = b_dt.with_date(trunc_raw.into()).assume_utc();
     let expand = b_dt.with_date(expand_raw.into()).assume_utc();
-    let num = a_inst.diff(trunc).total_nanos() as f64;
-    let denom = expand.diff(trunc).total_nanos() as f64;
+    let fraction = a_inst.diff(trunc).ratio(expand.diff(trunc));
     let sign: f64 = if neg { -1.0 } else { 1.0 };
-    ((result.abs() as f64 + num / denom) * sign).to_py()
+    ((result.abs() as f64 + fraction) * sign).to_py()
 }
 
 /// Shared since() implementation for PlainDateTime (and OffsetDateTime).

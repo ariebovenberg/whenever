@@ -850,6 +850,16 @@ class TestDivision:
         assert TimeDelta.MAX / TimeDelta.MIN == -1.0
         assert TimeDelta.MIN / TimeDelta.MAX == -1.0
 
+    def test_divide_by_timedelta_rounds_once(self):
+        # one correctly rounded division, like int / int, also past
+        # 2**53 nanoseconds (about 104 days)
+        assert seconds(5_053_016_787) / seconds(1) == 5_053_016_787.0
+        a = TimeDelta(hours=3_600, nanoseconds=1)  # 150 days
+        b = TimeDelta(hours=7_200, nanoseconds=3)
+        assert a / seconds(1) == 12_960_000_000_000_001 / 1_000_000_000
+        assert a / b == 12_960_000_000_000_001 / 25_920_000_000_000_003
+        assert -a / b == -12_960_000_000_000_001 / 25_920_000_000_000_003
+
     def test_divide_by_zero(self):
         d = TimeDelta(hours=1, minutes=2, seconds=3, microseconds=4)
         with pytest.raises(ZeroDivisionError, match="^division by zero$"):
@@ -1769,6 +1779,38 @@ class TestTotal:
                 "days",
                 relative_to=ZonedDateTime(3000, 1, 1, hour=0, tz="UTC"),
             )
+
+    @pytest.mark.parametrize(
+        "nanos",
+        [
+            # whole seconds, but past 2**53 nanoseconds
+            5_053_016_787_000_000_000,
+            # 150 days and 1 nanosecond
+            12_960_000_000_000_001,
+            -12_960_000_000_000_001,
+            TimeDelta.MAX.total("nanoseconds"),
+        ],
+    )
+    @pytest.mark.parametrize(
+        "unit, per_unit",
+        [
+            ("microseconds", 1_000),
+            ("milliseconds", 1_000_000),
+            ("seconds", 1_000_000_000),
+            ("minutes", 60_000_000_000),
+            ("hours", 3_600_000_000_000),
+        ],
+    )
+    def test_exact_units_round_once(self, nanos, unit, per_unit):
+        # one correctly rounded division, like int / int
+        assert TimeDelta(nanoseconds=nanos).total(unit) == nanos / per_unit
+
+    def test_calendar_unit_rounds_once(self):
+        d = TimeDelta(hours=2_916, nanoseconds=1)  # 121.5 days
+        with suppress(NaiveArithmeticWarning):
+            result = d.total("years", relative_to=PlainDateTime(2024, 1, 1))
+        # the fraction of 2024's 366 days, divided once
+        assert result == 10_497_600_000_000_001 / 31_622_400_000_000_000
 
     def test_nanoseconds_are_int(self):
         d = TimeDelta(hours=1, minutes=2, seconds=3, microseconds=4)
