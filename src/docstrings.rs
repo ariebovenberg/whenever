@@ -1811,8 +1811,9 @@ The total duration in the given unit.
 Parameters
 ----------
 unit
-    The unit to sum into. ``\"nanoseconds\"`` gives an ``int``, any
-    other unit a ``float``.
+    The unit to sum into. ``\"nanoseconds\"`` gives an exact ``int``.
+    Any other unit gives the nearest ``float``, which can't resolve
+    every nanosecond of a delta longer than about 104 days.
 relative_to
     The reference the calendar units are resolved against. Required
     for years and months, whose length depends on the date. Without
