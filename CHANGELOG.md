@@ -4,12 +4,13 @@
 
 **Fixed**
 
-- `TimeDelta.total()`, `TimeDelta / TimeDelta`, and `since()`/`until()`
-  with `total=` now return the correctly rounded float in the Rust
-  extension, as the pure-Python backend does. Spans longer than about
-  104 days could come out one unit in the last place off
+- Float arithmetic now gives the same result on both backends. In the Rust
+  extension, `TimeDelta.total()`, `TimeDelta / TimeDelta`, and
+  `since()`/`until()` with `total=` could be off in the last digit for
+  spans longer than about 104 days
   (`TimeDelta(seconds=5_053_016_787).total("seconds")` gave
-  `5053016787.000001`).
+  `5053016787.000001`), and `from_timestamp()` with a negative float could
+  land one nanosecond late.
 
 ## 0.11.0 (2026-10-02)
 
