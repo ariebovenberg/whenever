@@ -309,6 +309,9 @@ pub(crate) fn div_nanos(num: i128, den: i128) -> f64 {
     } else {
         (a, b << -shift)
     };
+    // The sticky bit rounds the quotient to odd, so the truncated remainder
+    // can't turn into a false tie in the conversion below. Rounding to odd
+    // with two spare bits, then to nearest, rounds correctly.
     let q = (a / b) | u128::from(a % b != 0);
     // Rounds once (ties to even); the power of two scales back exactly
     let mag = q as f64 * f64::from_bits(((1023 - shift) as u64) << 52);

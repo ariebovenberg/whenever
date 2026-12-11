@@ -283,10 +283,13 @@ returns a `float`, or an `int` for `"nanoseconds"`.
 ```
 
 When the total duration is requested in `"nanoseconds"` (the smallest
-supported unit), {meth}`~TimeDelta.total` returns an `int` instead of a `float`
-to avoid precision issues. {meth}`~ItemizedDelta.total` also accepts
-`"milliseconds"` and `"microseconds"`, which have no itemized component; see
-{ref}`delta-subsecond`.
+supported unit), {meth}`~TimeDelta.total` returns an exact `int`. Any other
+unit gives the `float` nearest the exact total. A `float` has 53 bits of
+precision, so past about 104 days (`2**53` nanoseconds) it can't resolve every
+nanosecond. For an exact result, use `"nanoseconds"`, or divide one
+{class}`TimeDelta` by another with `//` and `%`. {meth}`~ItemizedDelta.total`
+also accepts `"milliseconds"` and `"microseconds"`, which have no itemized
+component; see {ref}`delta-subsecond`.
 
 ```{note}
 For {class}`ItemizedDelta` and {class}`ItemizedDateDelta`,
