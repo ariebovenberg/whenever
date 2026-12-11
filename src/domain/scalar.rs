@@ -754,12 +754,12 @@ impl SubSecNanos {
 
     /// The nanoseconds of the fraction, floored.
     pub(crate) fn from_fract(frac: f64) -> Self {
+        // Take the remainder before scaling, as Python's `divmod(x, 1)` does:
+        // the order of the two roundings decides the last nanosecond.
         // A tiny negative fraction's remainder rounds up to a whole second,
         // where the floor is the last nanosecond before it.
         Self::new_unchecked(
-            (frac.fract() * f64::from(NS_PER_SECOND))
-                .rem_euclid(f64::from(NS_PER_SECOND))
-                .min(f64::from(Self::MAX.0)) as _,
+            (frac.rem_euclid(1.0) * f64::from(NS_PER_SECOND)).min(f64::from(Self::MAX.0)) as _,
         )
     }
 
