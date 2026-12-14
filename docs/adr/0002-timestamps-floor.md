@@ -16,6 +16,9 @@ where the platform's `time_t` cannot.
   timestamp `-2` in seconds.
 - `from_timestamp(1.5e-9)` is one nanosecond after the epoch;
   `from_timestamp(-1.5e-9)` is two nanoseconds before it.
+- A float's fraction is taken with `divmod(x, 1)`, then scaled to
+  nanoseconds in double precision and floored: `from_timestamp(0.3)` is
+  300 ms after the epoch, though the float `0.3` is slightly less.
 - A value outside `Instant.MIN..MAX` raises `ValueError`, on every platform.
   An integer far outside it may raise `OverflowError` instead, and the two
   backends need not agree on which; simplicity of implementation wins there.
