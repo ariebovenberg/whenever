@@ -8196,8 +8196,7 @@ def _zoned_difference_in_units(
             )
             if endpoint != a and (endpoint > a) == (sign == 1):
                 rounded_up = endpoint
-    # Round is expensive, so only do it if needed
-    elif round_mode != "trunc":
+    else:
         b_date = b._py_dt.date()
 
         def at(d: InterimDate) -> ZonedDateTime:
@@ -8217,20 +8216,18 @@ def _zoned_difference_in_units(
             expand = at(expand_date)
         span = abs((expand - trunc)._total_ns)
         remainder = abs((a - trunc)._total_ns)
-        if span and remainder == span:
-            # A skipped day resolved the expanded endpoint onto ``a``, which
-            # the calendar counts a day short of it: round by the days
-            # between the dates, as on the wall clock (and in Temporal)
-            trunc_day = resolve_leap_day(trunc_date)
-            remainder = abs((target_date._py_date - trunc_day).days)
-            span = abs((resolve_leap_day(expand_date) - trunc_day).days)
-        # The endpoints coincide only where ``a`` is the truncated value
-        if span and rounds_up(
-            round_mode,
-            remainder,
-            span,
-            result[smallest_unit] // round_increment % 2 == 1,
-            sign,
+        # The endpoints coincide only where ``a`` is the truncated value.
+        # A skipped day can resolve the expanded endpoint onto ``a``:
+        # that result is exact, so every mode takes it, as in Temporal.
+        if span and (
+            remainder == span
+            or rounds_up(
+                round_mode,
+                remainder,
+                span,
+                result[smallest_unit] // round_increment % 2 == 1,
+                sign,
+            )
         ):
             # The larger units take the carry, and the smallest stays a
             # multiple of the increment. Counted on the dates, and stepped
