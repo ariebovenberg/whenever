@@ -4594,17 +4594,27 @@ class TestSince:
                 ItemizedDelta(days=-2),
                 {"floor", "expand", "half_floor", "half_expand"},
             ),
-            # The skipped day resolves onto the target, which the calendar
-            # counts one day away: a tie, as in Temporal
+            # The skipped day resolves the expanded endpoint onto the
+            # target: exact, so every mode takes it, as in Temporal
             (
                 "2012-01-01 00:00+14:00[Pacific/Apia]",
                 "2011-12-31 00:00+14:00[Pacific/Apia]",
                 ["days"],
                 2,
                 -1.0,
-                ItemizedDelta(days=0),
                 ItemizedDelta(days=-2),
-                {"floor", "expand", "half_floor", "half_expand"},
+                ItemizedDelta(days=-2),
+                set(),
+            ),
+            (
+                "1993-08-23 22:59+12:00[Pacific/Kwajalein]",
+                "1993-08-22 22:59+12:00[Pacific/Kwajalein]",
+                ["days"],
+                2,
+                -1.0,
+                ItemizedDelta(days=-2),
+                ItemizedDelta(days=-2),
+                set(),
             ),
             (
                 "2012-01-02 14:32:53+14:00[Pacific/Apia]",

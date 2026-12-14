@@ -601,25 +601,14 @@ pub(crate) fn zoned_since_in_units(
         let mut expand = b.with_date(expand_date.into())?.to_instant();
         // A skipped day can resolve the expanded endpoint onto the truncated
         // one, or short of `a`: step it on until it reaches `a`.
-        while mode != round::AbsMode::Trunc && short_of_a(expand) {
+        while short_of_a(expand) {
             expand_date = diff_to(expand_date)?.2;
             expand = b.with_date(expand_date.into())?.to_instant();
         }
-        // A skipped day can resolve the expanded endpoint onto `a`, which
-        // the calendar counts a day short of it: round by the days between
-        // the dates, as on the wall clock (and in Temporal)
-        let rounded_up = if expand == a_inst && expand != trunc {
-            ddelta.round_by_days(
-                calendar_units.smallest(),
-                target_date,
-                trunc_date.into(),
-                expand_date.into(),
-                mode,
-                increment,
-                negative,
-            )
-        } else {
-            ddelta.round_by_time(
+        // A skipped day can resolve the expanded endpoint onto `a`: that
+        // result is exact, so every mode takes it, as in Temporal
+        let rounded_up = (expand == a_inst && expand != trunc)
+            || ddelta.round_by_time(
                 calendar_units.smallest(),
                 a_inst,
                 trunc,
@@ -627,8 +616,7 @@ pub(crate) fn zoned_since_in_units(
                 mode,
                 increment,
                 negative,
-            )
-        };
+            );
         if rounded_up {
             // The larger units take the carry, and the smallest stays a
             // multiple of the increment. Counted on the dates, and stepped
