@@ -1,20 +1,13 @@
 # Changelog
 
-## 0.11.1 (2026-12-14)
+## 0.11.1 (2026-12-17)
 
 **Fixed**
 
-- Next to a skipped day (Samoa, 2011), a rounded calendar difference whose
-  next step lands exactly on the other datetime now takes that step in every
-  mode, as Temporal does. `since()`, `until()`, and `in_units()` could round
-  it away, for example to zero days.
-- Float arithmetic now gives the same result on both backends. In the Rust
-  extension, `TimeDelta.total()`, `TimeDelta / TimeDelta`, and
-  `since()`/`until()` with `total=` could be off in the last digit for
-  spans longer than about 104 days
-  (`TimeDelta(seconds=5_053_016_787).total("seconds")` gave
-  `5053016787.000001`), and `from_timestamp()` with a negative float could
-  land one nanosecond late.
+- Fix float rounding issue which caused `TimeDelta` division and `total()` calculations
+  to differ in the Rust extension.
+- Fix `since()`, `until()`, and `in_units()` rounding an exact difference away
+  next to a skipped day (Samoa, 2011).
 
 ## 0.11.0 (2026-10-02)
 
