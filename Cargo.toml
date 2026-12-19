@@ -39,7 +39,7 @@ pyo3-build-config = { version = "^0.30.1" }
 
 [dev-dependencies]
 criterion = "^0.8.1"
-walkdir = "^2.5.0"
+walkdir = "^3.0.0"
 
 [[bench]]
 name = "criterion_benchmarks"
