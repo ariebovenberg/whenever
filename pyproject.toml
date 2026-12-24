@@ -50,7 +50,7 @@ test = [
     "typing-extensions>=4.16.0",
 ]
 typing = [
-    "mypy>=2.4,<2.5",
+    "mypy>=2.4,<2.6",
     "typing-extensions>=4.16.0",
 ]
 integrations = [
