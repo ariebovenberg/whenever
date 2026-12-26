@@ -7979,10 +7979,15 @@ def _plain_difference(
     """The validated difference of two local datetimes, which
     OffsetDateTime shares for two values at the same offset. Every day is
     24 hours, so it is the zoned difference in UTC; that reference also
-    keeps ``TimeDelta.total()`` from warning a second time."""
+    keeps ``TimeDelta.total()`` from warning a second time.
+    A total in days or weeks is a single division of the exact difference."""
+    a_utc = a._assume_tz("UTC", UNSET)[0]
+    b_utc = b._assume_tz("UTC", UNSET)[0]
+    if total in ("days", "weeks"):
+        return (a_utc - b_utc)._total_ns / NS_PER_UNIT_PLURAL[total]
     return _zoned_difference(
-        a._assume_tz("UTC", UNSET)[0],
-        b._assume_tz("UTC", UNSET)[0],
+        a_utc,
+        b_utc,
         total,
         units,
         round_mode,
