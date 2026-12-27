@@ -194,8 +194,7 @@ def days_diff(
         )
     except OverflowError:
         # The expanded endpoint can lie past the range while the difference
-        # itself doesn't. Rust keeps such intermediates and returns a total
-        # here; aligning would need dates past the range.
+        # itself doesn't.
         raise ValueError(RANGE_MSG) from None
 
 

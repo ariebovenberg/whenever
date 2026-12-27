@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+**Fixed**
+
+- Fix `since()` and `until()` with `total="days"` or `total="weeks"` on
+  `PlainDateTime` and `OffsetDateTime` in the pure-Python version: the result
+  could differ in the last digit from the Rust extension, and end points close
+  to the first or last supported date raised `ValueError`.
+
 ## 0.11.1 (2026-12-17)
 
 **Fixed**

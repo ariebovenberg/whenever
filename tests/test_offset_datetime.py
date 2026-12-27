@@ -1354,6 +1354,53 @@ class TestSince:
         b = OffsetDateTime(2023, 2, 14, offset=hours(9))
         assert a.since(b, total=unit) == expected
 
+    @pytest.mark.parametrize(
+        ("b", "unit", "expected"),
+        [
+            (
+                OffsetDateTime(2020, 1, 2, 3, 3, offset=hours(9)),
+                "days",
+                1623 / 1440,
+            ),
+            (
+                OffsetDateTime(2020, 1, 8, 5, 14, offset=hours(9)),
+                "weeks",
+                10_394 / 10_080,
+            ),
+        ],
+    )
+    def test_total_days_and_weeks_round_once(self, b, unit, expected):
+        a = OffsetDateTime(2020, 1, 1, offset=hours(9))
+        assert b.since(a, total=unit, stale_offset_ok=True) == expected
+        assert a.until(b, total=unit, stale_offset_ok=True) == expected
+
+    @pytest.mark.parametrize(
+        ("a", "b", "unit", "expected"),
+        [
+            (
+                OffsetDateTime(9999, 6, 29, offset=hours(2)),
+                OffsetDateTime(9999, 12, 31, 23, 59, offset=hours(2)),
+                "days",
+                267_839 / 1440,
+            ),
+            (
+                OffsetDateTime(9999, 6, 29, offset=hours(2)),
+                OffsetDateTime(9999, 12, 31, 23, 59, offset=hours(2)),
+                "weeks",
+                267_839 / 10_080,
+            ),
+            (
+                OffsetDateTime(1, 6, 1, offset=hours(-2)),
+                OffsetDateTime(1, 1, 1, 0, 1, offset=hours(-2)),
+                "weeks",
+                -217_439 / 10_080,
+            ),
+        ],
+    )
+    def test_total_near_range_limits(self, a, b, unit, expected):
+        assert b.since(a, total=unit, stale_offset_ok=True) == expected
+        assert a.until(b, total=unit, stale_offset_ok=True) == expected
+
     def test_total_exact_unit_rounds_once(self):
         a = OffsetDateTime(2024, 6, 1, nanosecond=1, offset=hours(9))
         b = OffsetDateTime(2024, 1, 1, offset=hours(9))

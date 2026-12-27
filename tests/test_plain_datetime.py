@@ -1019,6 +1019,45 @@ class TestSince:
             == 10_497_600_000_000_001 / 31_622_400_000_000_000
         )
 
+    @pytest.mark.parametrize(
+        ("b", "unit", "expected"),
+        [
+            (PlainDateTime(2020, 1, 2, 3, 3), "days", 1623 / 1440),
+            (PlainDateTime(2020, 1, 8, 5, 14), "weeks", 10_394 / 10_080),
+        ],
+    )
+    def test_total_days_and_weeks_round_once(self, b, unit, expected):
+        a = PlainDateTime(2020, 1, 1)
+        assert b.since(a, total=unit) == expected
+        assert a.until(b, total=unit) == expected
+
+    @pytest.mark.parametrize(
+        ("a", "b", "unit", "expected"),
+        [
+            (
+                PlainDateTime(9999, 6, 29),
+                PlainDateTime(9999, 12, 31, 23, 59),
+                "days",
+                267_839 / 1440,
+            ),
+            (
+                PlainDateTime(9999, 6, 29),
+                PlainDateTime(9999, 12, 31, 23, 59),
+                "weeks",
+                267_839 / 10_080,
+            ),
+            (
+                PlainDateTime(1, 6, 1),
+                PlainDateTime(1, 1, 1, 0, 1),
+                "weeks",
+                -217_439 / 10_080,
+            ),
+        ],
+    )
+    def test_total_near_range_limits(self, a, b, unit, expected):
+        assert b.since(a, total=unit) == expected
+        assert a.until(b, total=unit) == expected
+
     def test_total_exact_unit_rounds_once(self):
         a = PlainDateTime(2024, 6, 1, nanosecond=1)
         b = PlainDateTime(2024, 1, 1)
